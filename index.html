@@ -10,6 +10,7 @@
   <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./motion.css">
+  <link rel="stylesheet" href="./book.css">
 </head>
 <body>
   <header class="site-header">
@@ -46,11 +47,19 @@
         <img src="./book-arch.svg" alt="" width="510" height="540">
       </div>
     </section>
-    <section id="result" class="result" hidden aria-live="polite">
+    <section id="result" class="result" hidden>
       <div class="result-top"><button id="back-btn" class="text-btn icon-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#arrow-right"/></svg>بازگشت</button><span class="eyebrow">✦ &nbsp; فال شما</span></div>
       <h2 id="result-title" tabindex="-1"></h2>
-      <div id="poem-lines" class="poem-lines"></div>
-      <section class="reading"><h3>برداشت از غزل</h3><p id="reading-text"></p></section>
+      <div id="book-spread" class="book-spread" aria-label="دیوان حافظ">
+        <div class="book-page page-right"><div class="page-ornament" aria-hidden="true">✦</div><div id="page-right" class="page-ink"></div></div>
+        <div class="book-page page-left"><div class="page-ornament" aria-hidden="true">✦</div><div id="page-left" class="page-ink"></div></div>
+      </div>
+      <nav id="book-controls" class="book-controls" aria-label="صفحه‌های دیوان">
+        <button id="prev-page" class="secondary" type="button">صفحه قبل</button>
+        <span id="page-indicator" role="status"></span>
+        <button id="next-page" class="secondary" type="button">صفحه بعد</button>
+      </nav>
+      <section class="reading"><h3>تحلیل فال</h3><div id="reading-text"></div></section>
       <a id="source" target="_blank" rel="noopener noreferrer">متن در گنجور ↗</a>
       <div class="actions">
         <button id="again-btn" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#refresh-cw"/></svg>فال تازه</button>
@@ -93,7 +102,7 @@
         <div><b>۳</b><span>غزل و برداشت ادبی را بخوان و کارت تصویری فال را دریافت کن.</span></div>
       </div>
       <h3>دربارهٔ برداشت‌ها</h3>
-      <p>غزل به‌صورت تصادفی انتخاب می‌شود. برداشت کوتاه با توجه به واژه‌های شعر پیشنهاد می‌شود و برای تأمل ادبی است.</p>
+      <p>غزل به‌صورت تصادفی انتخاب می‌شود. تحلیل چندبخشی با توجه به واژه‌ها و تصویرهای شعر پیشنهاد می‌شود و برای تأمل ادبی است. در نمایش کوچک، کتاب یک صفحه در هر نوبت نشان می‌دهد.</p>
       <h3>حریم خصوصی</h3>
       <p>نام و تاریخچهٔ فال فقط در مرورگر همین دستگاه ذخیره می‌شوند. از بخش فال‌های اخیر می‌توانی تاریخچه را پاک کنی.</p>
       <h3>منابع و ابزارها</h3>

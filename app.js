@@ -1,8 +1,13 @@
-import { readingFor, chooseIndex } from './reading.js';
+import { analysisFor, readingFor, chooseIndex } from './reading.js';
+import { paginatePoem, pageAtOffset } from './book.js';
 import { renderCard, canvasBlob } from './card.js';
 const $ = id => document.getElementById(id);
 let poems = [], current = null, currentName = '', history = [];
 let drawing = false, finishDraw = null, cardBlob = null, cardRequest = 0, copyTimer;
+let bookPages = [], bookPage = 0, bookFlight = null, bookVersion = 0;
+const compactBook = matchMedia('(max-width: 700px)');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const numbers = new Intl.NumberFormat('fa-IR');
 try { history = JSON.parse(localStorage.getItem('hafez-history') || '[]'); if (!Array.isArray(history)) history = []; } catch {}
 const panel = $('panel');
 function showPanel(title, content) {
@@ -11,25 +16,85 @@ function showPanel(title, content) {
   panel.showModal();
 }
 function paragraph(text) { const p = document.createElement('p'); p.textContent = text; return p; }
+function stopBookFlight() {
+  bookVersion++;
+  bookFlight?.cancel(); bookFlight = null;
+  $('book-spread').classList.remove('book-wait', 'ink-in', 'page-change');
+}
+function renderBook(changed = false) {
+  const spread = $('book-spread'), page = bookPages[bookPage];
+  if (!page) return;
+  spread.classList.remove('ink-in', 'page-change');
+  for (const [side, couplets] of [['right', page.right], ['left', page.left]]) {
+    const area = $('page-' + side);
+    area.replaceChildren();
+    area.parentElement.classList.toggle('empty-page', !couplets.length);
+    couplets.forEach((lines, index) => {
+      const p = document.createElement('p'); p.className = 'book-couplet';
+      p.style.setProperty('--line-index', String(index + (side === 'left' ? page.right.length : 0)));
+      for (const line of lines) {
+        const span = document.createElement('span'); span.textContent = line; p.append(span);
+      }
+      area.append(p);
+    });
+  }
+  $('page-indicator').textContent = 'صفحه ' + numbers.format(bookPage + 1) + ' از ' + numbers.format(bookPages.length);
+  $('book-controls').hidden = bookPages.length < 2;
+  $('prev-page').disabled = bookPage === 0;
+  $('next-page').disabled = bookPage === bookPages.length - 1;
+  if (changed) {
+    void spread.offsetWidth;
+    spread.classList.add('page-change', 'ink-in');
+  }
+}
+function revealInk() {
+  const spread = $('book-spread');
+  spread.classList.remove('book-wait', 'ink-in');
+  void spread.offsetWidth;
+  spread.classList.add('ink-in');
+}
+function dockBook(origin) {
+  const spread = $('book-spread'), version = bookVersion;
+  if (!origin || motion.matches || !spread.animate) { revealInk(); return; }
+  const target = spread.getBoundingClientRect();
+  if (!target.width || !target.height) { revealInk(); return; }
+  spread.classList.add('book-wait');
+  const dx = origin.left + origin.width / 2 - target.left - target.width / 2;
+  const dy = origin.top + origin.height / 2 - target.top - target.height / 2;
+  bookFlight = spread.animate([
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + origin.width / target.width + ',' + origin.height / target.height + ')' },
+    { transform: 'translate(0,0) scale(1,1)' }
+  ], { duration: 720, easing: 'cubic-bezier(.22,.75,.22,1)' });
+  bookFlight.finished.then(() => {
+    if (version !== bookVersion) return;
+    bookFlight = null; revealInk();
+  }).catch(() => {});
+}
+function renderAnalysis(lines) {
+  const area = $('reading-text'); area.replaceChildren();
+  for (const part of analysisFor(lines)) {
+    const section = document.createElement('section'); section.className = 'analysis-part';
+    const title = document.createElement('h4'); title.textContent = part.title; section.append(title);
+    if (part.quote?.length) {
+      const quote = document.createElement('blockquote');
+      quote.textContent = part.quote.join('\n'); quote.style.whiteSpace = 'pre-line'; section.append(quote);
+    }
+    section.append(paragraph(part.text)); area.append(section);
+  }
+}
 function showHome() {
-  resetCard(); resetCopy();
+  resetCard(); resetCopy(); stopBookFlight();
   $('result').hidden = true; $('home').hidden = false; $('copy-status').textContent = '';
   window.scrollTo({ top: 0, behavior: 'instant' });
   $('name').focus({ preventScroll: true });
 }
-function showPoem(poem, name, save = true) {
-  resetCard(); resetCopy();
+function showPoem(poem, name, save = true, origin = null) {
+  resetCard(); resetCopy(); stopBookFlight();
   current = poem; currentName = name;
   $('home').hidden = true; $('result').hidden = false;
   $('result-title').textContent = name ? `فال ${name} · ${poem.title}` : poem.title;
-  const area = $('poem-lines'); area.replaceChildren();
-  for (let i = 0; i < poem.lines.length; i += 2) {
-    const p = document.createElement('p'); p.className = 'couplet';
-    p.style.setProperty('--i', String(i / 2));
-    for (const line of poem.lines.slice(i, i + 2)) { const s = document.createElement('span'); s.textContent = line; p.append(s); }
-    area.append(p);
-  }
-  $('reading-text').textContent = readingFor(poem.lines);
+  bookPages = paginatePoem(poem.lines, compactBook.matches); bookPage = 0;
+  renderBook(); renderAnalysis(poem.lines);
   $('source').href = poem.source;
   if (save) {
     history.unshift({ id: poem.id, name, date: new Date().toISOString() });
@@ -37,10 +102,8 @@ function showPoem(poem, name, save = true) {
     try { localStorage.setItem('hafez-history', JSON.stringify(history)); } catch {}
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
-  $('result').classList.remove('revealed');
-  void $('result').offsetWidth;
-  $('result').classList.add('revealed');
   $('result-title').focus({ preventScroll: true });
+  dockBook(origin);
 }
 function draw() {
   if (!poems.length || drawing) return;
@@ -51,23 +114,32 @@ function draw() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { showPoem(poem, name); return; }
   drawing = true;
   let timer;
-  finishDraw = () => {
+  finishDraw = (skip = false) => {
     if (!drawing) return;
     drawing = false; clearTimeout(timer);
+    const origin = skip ? null : ritual.querySelector('.turn-book').getBoundingClientRect();
     ritual.close(); finishDraw = null;
-    showPoem(poem, name);
+    showPoem(poem, name, true, origin);
   };
   ritual.showModal();
-  timer = setTimeout(finishDraw, 1250);
+  timer = setTimeout(() => finishDraw?.(), 1250);
 }
 $('fal-form').addEventListener('submit', event => { event.preventDefault(); draw(); });
 $('back-btn').onclick = showHome;
 $('again-btn').onclick = draw;
 $('close-btn').onclick = () => panel.close();
-$('skip-btn').onclick = () => finishDraw?.();
-$('ritual').addEventListener('cancel', event => { event.preventDefault(); finishDraw?.(); });
+$('skip-btn').onclick = () => finishDraw?.(true);
+$('ritual').addEventListener('cancel', event => { event.preventDefault(); finishDraw?.(true); });
+$('prev-page').onclick = () => { if (bookPage > 0) { bookPage--; renderBook(true); } };
+$('next-page').onclick = () => { if (bookPage + 1 < bookPages.length) { bookPage++; renderBook(true); } };
+compactBook.addEventListener('change', () => {
+  if (!current) return;
+  const offset = bookPages[bookPage]?.offset || 0;
+  stopBookFlight();
+  bookPages = paginatePoem(current.lines, compactBook.matches);
+  bookPage = pageAtOffset(bookPages, offset); renderBook(); revealInk();
+});
 const art = document.querySelector('.art');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
 art.addEventListener('pointermove', event => {
   if (motion.matches || event.pointerType !== 'mouse') return;
   const rect = art.getBoundingClientRect();
@@ -171,7 +243,7 @@ function copyFallback(text) {
 }
 $('copy-btn').onclick = async () => {
   if (!current) return;
-  const text = [currentName ? `فال ${currentName}` : 'فال حافظ', current.title, '', ...current.lines, '', 'برداشت از غزل', readingFor(current.lines), current.source].join('\n');
+  const text = [currentName ? `فال ${currentName}` : 'فال حافظ', current.title, '', ...current.lines, '', 'تحلیل فال', readingFor(current.lines), current.source].join('\n');
   let success = false;
   try { await navigator.clipboard.writeText(text); success = true; }
   catch { try { success = copyFallback(text); } catch {} }
