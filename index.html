@@ -68,9 +68,15 @@
       </div>
       <span id="copy-status" role="status" class="sr-only"></span>
       <section id="card-panel" class="inline-card" aria-labelledby="card-title" hidden>
-        <div class="dialog-head"><h3 id="card-title" tabindex="-1">کارت تصویری فال</h3><button id="card-close" class="close" type="button" aria-label="بستن کارت">×</button></div>
+        <div class="dialog-head">
+          <h3 id="card-title" tabindex="-1">کارت تصویری فال</h3>
+          <div class="card-tools">
+            <button id="card-download" class="card-tool" type="button" aria-label="دریافت تصویر" title="دریافت تصویر" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#download"/></svg></button>
+            <button id="card-share" class="card-tool" type="button" aria-label="اشتراک‌گذاری" title="اشتراک‌گذاری" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#share-2"/></svg></button>
+            <button id="card-close" class="close" type="button" aria-label="بستن کارت" title="بستن کارت">×</button>
+          </div>
+        </div>
         <p class="card-help">پیش‌نمایش کارت را ببین و تصویرش را دریافت کن.</p>
-        <div class="actions"><button id="card-download" class="primary" type="button" disabled>دریافت تصویر</button><button id="card-share" class="secondary" type="button" hidden>اشتراک‌گذاری</button></div>
         <p id="card-status" class="status" role="status"></p>
         <div id="card-preview" class="card-preview"></div>
       </section>

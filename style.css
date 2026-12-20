@@ -69,6 +69,10 @@ footer a{color:var(--muted)}
 .inline-card .actions{margin-top:12px}
 .inline-card h3{margin:0;color:var(--gold);font-size:17px}
 .card-help{margin:3px 0;color:var(--muted);font-size:13px}
+.card-tools{display:flex;align-items:center;gap:4px}
+.card-tool{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--muted)}
+.card-tool:hover,.card-tool:focus-visible{color:var(--gold)}
+.card-tool:disabled{opacity:.4;cursor:default}
 dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;width:min(480px,calc(100% - 32px));max-height:80vh;padding:24px}
 dialog::backdrop{background:#100a14b3}
 .dialog-head h2{font-size:21px;margin:0;color:var(--gold)}
