@@ -52,8 +52,19 @@
       <div id="poem-lines" class="poem-lines"></div>
       <section class="reading"><h3>برداشت از غزل</h3><p id="reading-text"></p></section>
       <a id="source" target="_blank" rel="noopener noreferrer">متن در گنجور ↗</a>
-      <div class="actions"><button id="again-btn" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#refresh-cw"/></svg>فال تازه</button><button id="card-btn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#sparkles"/></svg>کارت فال</button><button id="copy-btn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#copy"/></svg>کپی فال</button></div>
-      <p id="copy-status" role="status" class="status"></p>
+      <div class="actions">
+        <button id="again-btn" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#refresh-cw"/></svg>فال تازه</button>
+        <button id="card-btn" class="secondary" type="button" aria-expanded="false" aria-controls="card-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#sparkles"/></svg>کارت فال</button>
+        <button id="copy-btn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#copy"/></svg><span id="copy-label">کپی فال</span></button>
+      </div>
+      <span id="copy-status" role="status" class="sr-only"></span>
+      <section id="card-panel" class="inline-card" aria-labelledby="card-title" hidden>
+        <div class="dialog-head"><h3 id="card-title" tabindex="-1">کارت تصویری فال</h3><button id="card-close" class="close" type="button" aria-label="بستن کارت">×</button></div>
+        <p class="card-help">پیش‌نمایش کارت را ببین و تصویرش را دریافت کن.</p>
+        <div class="actions"><button id="card-download" class="primary" type="button" disabled>دریافت تصویر</button><button id="card-share" class="secondary" type="button" hidden>اشتراک‌گذاری</button></div>
+        <p id="card-status" class="status" role="status"></p>
+        <div id="card-preview" class="card-preview"></div>
+      </section>
     </section>
   </main>
   <footer><span>فال حافظ</span><span class="footer-dot">✦</span><a href="https://ganjoor.net/hafez" target="_blank" rel="noopener noreferrer">متن اشعار از گنجور</a></footer>
@@ -71,12 +82,6 @@
     </div>
     <p role="status">دیوان در حال گشوده شدن است…</p>
     <button id="skip-btn" class="text-btn" type="button">نمایش فال</button>
-  </dialog>
-  <dialog id="card-panel" aria-labelledby="card-title">
-    <div class="dialog-head"><h2 id="card-title">کارت فال</h2><button id="card-close" class="close" type="button" aria-label="بستن">×</button></div>
-    <div id="card-preview" class="card-preview"></div>
-    <div class="actions"><button id="card-download" class="primary" type="button">دریافت تصویر</button><button id="card-share" class="secondary" type="button" hidden>اشتراک‌گذاری</button></div>
-    <p id="card-status" class="status" role="status"></p>
   </dialog>
   <template id="about-template">
     <div class="about-content">

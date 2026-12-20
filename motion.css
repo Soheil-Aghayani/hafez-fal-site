@@ -27,7 +27,7 @@
 .leaf-front span{display:grid;place-items:center;width:44px;height:58px;border:1px solid #d5ad70;border-radius:50%;font-size:24px}
 .leaf-back{transform:rotateY(180deg);background:linear-gradient(270deg,#b38a58,#eed4a7 13%,#ecd0a0 90%,#bd945f);border:3px solid #a67d50;border-radius:12px 3px 3px 12px}
 .card-preview{margin-top:14px;display:grid;place-items:center}
-.card-preview canvas{display:block;width:min(100%,290px);height:auto;border-radius:12px;border:1px solid var(--line)}
+.card-preview canvas{display:block;width:min(100%,340px);height:auto;border-radius:12px;border:1px solid var(--line)}
 .card-preview + .actions{justify-content:center}
 @media(prefers-reduced-motion:no-preference){
  .art-halo{animation:halo-breathe 6s ease-in-out infinite}

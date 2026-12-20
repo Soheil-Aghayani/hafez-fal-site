@@ -2,7 +2,7 @@ import { readingFor, chooseIndex } from './reading.js';
 import { renderCard, canvasBlob } from './card.js';
 const $ = id => document.getElementById(id);
 let poems = [], current = null, currentName = '', history = [];
-let drawing = false, finishDraw = null, cardCanvas = null;
+let drawing = false, finishDraw = null, cardBlob = null, cardRequest = 0, copyTimer;
 try { history = JSON.parse(localStorage.getItem('hafez-history') || '[]'); if (!Array.isArray(history)) history = []; } catch {}
 const panel = $('panel');
 function showPanel(title, content) {
@@ -12,11 +12,13 @@ function showPanel(title, content) {
 }
 function paragraph(text) { const p = document.createElement('p'); p.textContent = text; return p; }
 function showHome() {
+  resetCard(); resetCopy();
   $('result').hidden = true; $('home').hidden = false; $('copy-status').textContent = '';
   window.scrollTo({ top: 0, behavior: 'instant' });
   $('name').focus({ preventScroll: true });
 }
 function showPoem(poem, name, save = true) {
+  resetCard(); resetCopy();
   current = poem; currentName = name;
   $('home').hidden = true; $('result').hidden = false;
   $('result-title').textContent = name ? `فال ${name} · ${poem.title}` : poem.title;
@@ -29,7 +31,6 @@ function showPoem(poem, name, save = true) {
   }
   $('reading-text').textContent = readingFor(poem.lines);
   $('source').href = poem.source;
-  $('copy-status').textContent = '';
   if (save) {
     history.unshift({ id: poem.id, name, date: new Date().toISOString() });
     history = history.slice(0, 30);
@@ -76,38 +77,60 @@ art.addEventListener('pointermove', event => {
 art.addEventListener('pointerleave', () => {
   art.style.removeProperty('--tilt-x'); art.style.removeProperty('--tilt-y');
 });
+function resetCard() {
+  cardRequest++;
+  cardBlob = null;
+  $('card-panel').hidden = true;
+  $('card-btn').setAttribute('aria-expanded', 'false');
+  $('card-preview').replaceChildren();
+  $('card-status').textContent = '';
+  $('card-download').disabled = true;
+  $('card-share').hidden = true;
+}
 $('card-btn').onclick = async () => {
   if (!current) return;
   const cardPanel = $('card-panel');
-  cardCanvas = null;
+  if (!cardPanel.hidden) { resetCard(); return; }
+  const request = ++cardRequest;
+  cardPanel.hidden = false;
+  $('card-btn').setAttribute('aria-expanded', 'true');
   $('card-preview').replaceChildren(paragraph('در حال آماده‌سازی کارت…'));
   $('card-status').textContent = '';
   $('card-download').disabled = true; $('card-share').hidden = true;
-  cardPanel.showModal();
+  $('card-title').focus({ preventScroll: true });
+  cardPanel.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
   try {
     const canvas = await renderCard(current, currentName);
-    if (!cardPanel.open) return;
-    cardCanvas = canvas;
+    if (request !== cardRequest) return;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'پیش‌نمایش کارت فال');
     $('card-preview').replaceChildren(canvas);
-    $('card-download').disabled = false;
     const blob = await canvasBlob(canvas);
+    if (request !== cardRequest) return;
+    cardBlob = blob;
+    $('card-download').disabled = false;
     $('card-share').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], 'hafez-fal.png', { type: 'image/png' })] }));
-  } catch { $('card-status').textContent = 'ساخت کارت ممکن نشد. دوباره تلاش کن.'; }
+  } catch {
+    if (request !== cardRequest) return;
+    $('card-preview').replaceChildren();
+    $('card-status').textContent = 'ساخت کارت ممکن نشد. کارت را ببند و دوباره باز کن.';
+  }
 };
-$('card-close').onclick = () => $('card-panel').close();
-$('card-download').onclick = async () => {
-  if (!cardCanvas) return;
+$('card-close').onclick = () => { resetCard(); $('card-btn').focus(); };
+$('card-download').onclick = () => {
+  if (!cardBlob) return;
   try {
-    const url = URL.createObjectURL(await canvasBlob(cardCanvas));
-    const link = document.createElement('a'); link.href = url; link.download = 'hafez-fal.png'; link.click();
+    const url = URL.createObjectURL(cardBlob);
+    const link = document.createElement('a'); link.href = url; link.download = 'hafez-fal.png';
+    document.body.append(link); link.click(); link.remove();
+    $('card-status').textContent = 'دریافت تصویر آغاز شد.';
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   } catch { $('card-status').textContent = 'دریافت تصویر ممکن نشد.'; }
 };
 $('card-share').onclick = async () => {
-  if (!cardCanvas) return;
+  if (!cardBlob) return;
   try {
-    const blob = await canvasBlob(cardCanvas);
-    await navigator.share({ files: [new File([blob], 'hafez-fal.png', { type: 'image/png' })] });
+    await navigator.share({ files: [new File([cardBlob], 'hafez-fal.png', { type: 'image/png' })] });
   } catch (error) {
     if (error.name !== 'AbortError') $('card-status').textContent = 'اشتراک‌گذاری ممکن نشد. تصویر را دریافت کن.';
   }
@@ -132,11 +155,31 @@ $('history-btn').onclick = () => {
   }
   showPanel('فال‌های اخیر', box);
 };
+function resetCopy() {
+  clearTimeout(copyTimer);
+  $('copy-label').textContent = 'کپی فال';
+  $('copy-status').textContent = '';
+  $('copy-btn').classList.remove('copied');
+}
+function copyFallback(text) {
+  const field = document.createElement('textarea');
+  field.value = text; field.className = 'sr-only'; field.setAttribute('readonly', '');
+  document.body.append(field); field.select();
+  let success = false;
+  try { success = document.execCommand('copy'); } finally { field.remove(); $('copy-btn').focus({ preventScroll: true }); }
+  return success;
+}
 $('copy-btn').onclick = async () => {
   if (!current) return;
   const text = [currentName ? `فال ${currentName}` : 'فال حافظ', current.title, '', ...current.lines, '', 'برداشت از غزل', readingFor(current.lines), current.source].join('\n');
-  try { await navigator.clipboard.writeText(text); $('copy-status').textContent = 'فال کپی شد.'; }
-  catch { $('copy-status').textContent = 'کپی خودکار در این مرورگر در دسترس نیست.'; }
+  let success = false;
+  try { await navigator.clipboard.writeText(text); success = true; }
+  catch { try { success = copyFallback(text); } catch {} }
+  clearTimeout(copyTimer);
+  $('copy-label').textContent = success ? 'فال کپی شد' : 'کپی نشد';
+  $('copy-status').textContent = success ? 'فال کپی شد.' : 'کپی خودکار در این مرورگر در دسترس نیست.';
+  $('copy-btn').classList.toggle('copied', success);
+  copyTimer = setTimeout(resetCopy, 2500);
 };
 try {
   const response = await fetch('./data/ghazals.json');
