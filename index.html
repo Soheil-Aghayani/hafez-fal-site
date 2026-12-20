@@ -8,6 +8,7 @@
   <title>فال حافظ</title>
   <link rel="icon" href="./seal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./motion.css">
 </head>
 <body>
   <header class="site-header">
@@ -31,27 +32,51 @@
         <form id="fal-form">
           <label for="name">نام دوست <span>اختیاری</span></label>
           <div class="form-row">
-            <input id="name" name="name" maxlength="60" autocomplete="off" placeholder="مثلاً سارا">
+            <input id="name" name="name" maxlength="60" autocomplete="off" placeholder="مثلاً فاطمه">
             <button class="primary" id="draw-btn" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#sparkles"/></svg>گرفتن فال</button>
           </div>
         </form>
         <div class="hint"><span>◇</span> انتخاب تصادفی از میان غزل‌های دیوان</div>
         <p id="status" role="status" class="status"></p>
       </div>
-      <div class="art" aria-hidden="true"><img src="./book-arch.svg" alt="" width="510" height="540"></div>
+      <div class="art" aria-hidden="true">
+        <div class="art-halo"></div>
+        <div class="art-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <img src="./book-arch.svg" alt="" width="510" height="540">
+      </div>
     </section>
     <section id="result" class="result" hidden aria-live="polite">
       <div class="result-top"><button id="back-btn" class="text-btn icon-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#arrow-right"/></svg>بازگشت</button><span class="eyebrow">✦ &nbsp; فال شما</span></div>
-      <h2 id="result-title"></h2>
+      <h2 id="result-title" tabindex="-1"></h2>
       <div id="poem-lines" class="poem-lines"></div>
       <section class="reading"><h3>برداشت از غزل</h3><p id="reading-text"></p></section>
       <a id="source" target="_blank" rel="noopener noreferrer">متن در گنجور ↗</a>
-      <div class="actions"><button id="again-btn" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#refresh-cw"/></svg>فال تازه</button><button id="copy-btn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#copy"/></svg>کپی فال</button></div>
+      <div class="actions"><button id="again-btn" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#refresh-cw"/></svg>فال تازه</button><button id="card-btn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#sparkles"/></svg>کارت فال</button><button id="copy-btn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#copy"/></svg>کپی فال</button></div>
       <p id="copy-status" role="status" class="status"></p>
     </section>
   </main>
   <footer><span>فال حافظ</span><span class="footer-dot">✦</span><a href="https://ganjoor.net/hafez" target="_blank" rel="noopener noreferrer">متن اشعار از گنجور</a></footer>
   <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><h2 id="panel-title"></h2><button id="close-btn" class="close" type="button" aria-label="بستن">×</button></div><div id="panel-body"></div></dialog>
+  <dialog id="ritual" class="ritual" aria-label="باز شدن دیوان">
+    <div class="book-stage" aria-hidden="true">
+      <div class="book-light"></div>
+      <div class="turn-book">
+        <div class="book-base"><div class="paper-lines"></div></div>
+        <div class="turn-leaf">
+          <div class="leaf-front"><span>✦</span></div>
+          <div class="leaf-back"><div class="paper-lines"></div></div>
+        </div>
+      </div>
+    </div>
+    <p role="status">دیوان در حال گشوده شدن است…</p>
+    <button id="skip-btn" class="text-btn" type="button">نمایش فال</button>
+  </dialog>
+  <dialog id="card-panel" aria-labelledby="card-title">
+    <div class="dialog-head"><h2 id="card-title">کارت فال</h2><button id="card-close" class="close" type="button" aria-label="بستن">×</button></div>
+    <div id="card-preview" class="card-preview"></div>
+    <div class="actions"><button id="card-download" class="primary" type="button">دریافت تصویر</button><button id="card-share" class="secondary" type="button" hidden>اشتراک‌گذاری</button></div>
+    <p id="card-status" class="status" role="status"></p>
+  </dialog>
   <template id="about-template">
     <div class="about-content">
       <div class="about-brand"><img src="./seal.svg" width="48" height="48" alt=""><div><strong>فال حافظ</strong><small>از دیوان خواجهٔ شیراز</small></div></div>
@@ -59,7 +84,7 @@
       <div class="about-steps">
         <div><b>۱</b><span>نام دوستت را در صورت تمایل بنویس.</span></div>
         <div><b>۲</b><span>نیت کن و «گرفتن فال» را بزن.</span></div>
-        <div><b>۳</b><span>غزل و برداشت ادبی را بخوان و فال را کپی کن.</span></div>
+        <div><b>۳</b><span>غزل و برداشت ادبی را بخوان و کارت تصویری فال را دریافت کن.</span></div>
       </div>
       <h3>دربارهٔ برداشت‌ها</h3>
       <p>غزل به‌صورت تصادفی انتخاب می‌شود. برداشت کوتاه با توجه به واژه‌های شعر پیشنهاد می‌شود و برای تأمل ادبی است.</p>

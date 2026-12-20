@@ -1,6 +1,8 @@
 import { readingFor, chooseIndex } from './reading.js';
+import { renderCard, canvasBlob } from './card.js';
 const $ = id => document.getElementById(id);
 let poems = [], current = null, currentName = '', history = [];
+let drawing = false, finishDraw = null, cardCanvas = null;
 try { history = JSON.parse(localStorage.getItem('hafez-history') || '[]'); if (!Array.isArray(history)) history = []; } catch {}
 const panel = $('panel');
 function showPanel(title, content) {
@@ -12,6 +14,7 @@ function paragraph(text) { const p = document.createElement('p'); p.textContent 
 function showHome() {
   $('result').hidden = true; $('home').hidden = false; $('copy-status').textContent = '';
   window.scrollTo({ top: 0, behavior: 'instant' });
+  $('name').focus({ preventScroll: true });
 }
 function showPoem(poem, name, save = true) {
   current = poem; currentName = name;
@@ -20,6 +23,7 @@ function showPoem(poem, name, save = true) {
   const area = $('poem-lines'); area.replaceChildren();
   for (let i = 0; i < poem.lines.length; i += 2) {
     const p = document.createElement('p'); p.className = 'couplet';
+    p.style.setProperty('--i', String(i / 2));
     for (const line of poem.lines.slice(i, i + 2)) { const s = document.createElement('span'); s.textContent = line; p.append(s); }
     area.append(p);
   }
@@ -32,17 +36,82 @@ function showPoem(poem, name, save = true) {
     try { localStorage.setItem('hafez-history', JSON.stringify(history)); } catch {}
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
+  $('result').classList.remove('revealed');
+  void $('result').offsetWidth;
+  $('result').classList.add('revealed');
+  $('result-title').focus({ preventScroll: true });
 }
 function draw() {
-  if (!poems.length) return;
+  if (!poems.length || drawing) return;
   let index = chooseIndex(poems.length);
   if (poems.length > 1 && poems[index].id === current?.id) index = (index + 1 + chooseIndex(poems.length - 1)) % poems.length;
-  showPoem(poems[index], $('name').value.trim());
+  const poem = poems[index], name = $('name').value.trim();
+  const ritual = $('ritual');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { showPoem(poem, name); return; }
+  drawing = true;
+  let timer;
+  finishDraw = () => {
+    if (!drawing) return;
+    drawing = false; clearTimeout(timer);
+    ritual.close(); finishDraw = null;
+    showPoem(poem, name);
+  };
+  ritual.showModal();
+  timer = setTimeout(finishDraw, 1250);
 }
 $('fal-form').addEventListener('submit', event => { event.preventDefault(); draw(); });
 $('back-btn').onclick = showHome;
 $('again-btn').onclick = draw;
 $('close-btn').onclick = () => panel.close();
+$('skip-btn').onclick = () => finishDraw?.();
+$('ritual').addEventListener('cancel', event => { event.preventDefault(); finishDraw?.(); });
+const art = document.querySelector('.art');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+art.addEventListener('pointermove', event => {
+  if (motion.matches || event.pointerType !== 'mouse') return;
+  const rect = art.getBoundingClientRect();
+  art.style.setProperty('--tilt-x', ((event.clientY - rect.top) / rect.height * -8 + 4) + 'deg');
+  art.style.setProperty('--tilt-y', ((event.clientX - rect.left) / rect.width * 8 - 4) + 'deg');
+});
+art.addEventListener('pointerleave', () => {
+  art.style.removeProperty('--tilt-x'); art.style.removeProperty('--tilt-y');
+});
+$('card-btn').onclick = async () => {
+  if (!current) return;
+  const cardPanel = $('card-panel');
+  cardCanvas = null;
+  $('card-preview').replaceChildren(paragraph('در حال آماده‌سازی کارت…'));
+  $('card-status').textContent = '';
+  $('card-download').disabled = true; $('card-share').hidden = true;
+  cardPanel.showModal();
+  try {
+    const canvas = await renderCard(current, currentName);
+    if (!cardPanel.open) return;
+    cardCanvas = canvas;
+    $('card-preview').replaceChildren(canvas);
+    $('card-download').disabled = false;
+    const blob = await canvasBlob(canvas);
+    $('card-share').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], 'hafez-fal.png', { type: 'image/png' })] }));
+  } catch { $('card-status').textContent = 'ساخت کارت ممکن نشد. دوباره تلاش کن.'; }
+};
+$('card-close').onclick = () => $('card-panel').close();
+$('card-download').onclick = async () => {
+  if (!cardCanvas) return;
+  try {
+    const url = URL.createObjectURL(await canvasBlob(cardCanvas));
+    const link = document.createElement('a'); link.href = url; link.download = 'hafez-fal.png'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch { $('card-status').textContent = 'دریافت تصویر ممکن نشد.'; }
+};
+$('card-share').onclick = async () => {
+  if (!cardCanvas) return;
+  try {
+    const blob = await canvasBlob(cardCanvas);
+    await navigator.share({ files: [new File([blob], 'hafez-fal.png', { type: 'image/png' })] });
+  } catch (error) {
+    if (error.name !== 'AbortError') $('card-status').textContent = 'اشتراک‌گذاری ممکن نشد. تصویر را دریافت کن.';
+  }
+};
 $('about-btn').onclick = () => showPanel('درباره و راهنما', $('about-template').content.cloneNode(true));
 $('history-btn').onclick = () => {
   const box = document.createElement('div');
