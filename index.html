@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211725">
+  <meta name="description" content="فال حافظ با متن غزل و برداشت ادبی، برای لحظه‌های نیت و تأمل">
+  <title>فال حافظ</title>
+  <link rel="icon" href="./seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="خانه فال حافظ">
+        <img src="./seal.svg" alt="" width="43" height="43">
+        <span><strong>فال حافظ</strong><small>از دیوان خواجهٔ شیراز</small></span>
+      </a>
+      <nav aria-label="منوی اصلی">
+        <button id="history-btn" class="nav-btn" type="button" aria-label="فال‌های اخیر"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#history"/></svg><span>فال‌های اخیر</span></button>
+        <button id="about-btn" class="nav-btn" type="button" aria-label="درباره فال حافظ"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#circle-help"/></svg><span>درباره</span></button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="star">✦</span> خلوتی با حافظ</div>
+        <h1>به نیت تو،<br><em>از حافظ</em></h1>
+        <p class="intro">لحظه‌ای آرام بگیر، نیت کن و دیوان را بگشا. غزلی از حافظ بخوان و برداشت آن را با نگاه خودت بسنج.</p>
+        <form id="fal-form">
+          <label for="name">نام دوست <span>اختیاری</span></label>
+          <div class="form-row">
+            <input id="name" name="name" maxlength="60" autocomplete="off" placeholder="مثلاً سارا">
+            <button class="primary" id="draw-btn" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#sparkles"/></svg>گرفتن فال</button>
+          </div>
+        </form>
+        <div class="hint"><span>◇</span> انتخاب تصادفی از میان غزل‌های دیوان</div>
+        <p id="status" role="status" class="status"></p>
+      </div>
+      <div class="art" aria-hidden="true"><img src="./book-arch.svg" alt="" width="510" height="540"></div>
+    </section>
+    <section id="result" class="result" hidden aria-live="polite">
+      <div class="result-top"><button id="back-btn" class="text-btn icon-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#arrow-right"/></svg>بازگشت</button><span class="eyebrow">✦ &nbsp; فال شما</span></div>
+      <h2 id="result-title"></h2>
+      <div id="poem-lines" class="poem-lines"></div>
+      <section class="reading"><h3>برداشت از غزل</h3><p id="reading-text"></p></section>
+      <a id="source" target="_blank" rel="noopener noreferrer">متن در گنجور ↗</a>
+      <div class="actions"><button id="again-btn" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#refresh-cw"/></svg>فال تازه</button><button id="copy-btn" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#copy"/></svg>کپی فال</button></div>
+      <p id="copy-status" role="status" class="status"></p>
+    </section>
+  </main>
+  <footer><span>فال حافظ</span><span class="footer-dot">✦</span><a href="https://ganjoor.net/hafez" target="_blank" rel="noopener noreferrer">متن اشعار از گنجور</a></footer>
+  <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><h2 id="panel-title"></h2><button id="close-btn" class="close" type="button" aria-label="بستن">×</button></div><div id="panel-body"></div></dialog>
+  <template id="about-template">
+    <div class="about-content">
+      <div class="about-brand"><img src="./seal.svg" width="48" height="48" alt=""><div><strong>فال حافظ</strong><small>از دیوان خواجهٔ شیراز</small></div></div>
+      <p>برای لحظه‌ای خلوت با شعر حافظ. نام دوستت را وارد کن، در دل نیت کن و غزلی را برای خواندن باز کن.</p>
+      <div class="about-steps">
+        <div><b>۱</b><span>نام دوستت را در صورت تمایل بنویس.</span></div>
+        <div><b>۲</b><span>نیت کن و «گرفتن فال» را بزن.</span></div>
+        <div><b>۳</b><span>غزل و برداشت ادبی را بخوان و فال را کپی کن.</span></div>
+      </div>
+      <h3>دربارهٔ برداشت‌ها</h3>
+      <p>غزل به‌صورت تصادفی انتخاب می‌شود. برداشت کوتاه با توجه به واژه‌های شعر پیشنهاد می‌شود و برای تأمل ادبی است.</p>
+      <h3>حریم خصوصی</h3>
+      <p>نام و تاریخچهٔ فال فقط در مرورگر همین دستگاه ذخیره می‌شوند. از بخش فال‌های اخیر می‌توانی تاریخچه را پاک کنی.</p>
+      <h3>منابع و ابزارها</h3>
+      <div class="about-links">
+        <a href="https://ganjoor.net/hafez" target="_blank" rel="noopener noreferrer">گنجور ↗</a>
+        <a href="https://github.com/aminabedi68/Estedad" target="_blank" rel="noopener noreferrer">Estedad ↗</a>
+        <a href="https://github.com/Soheil-Aghayani/svg-scrapper" target="_blank" rel="noopener noreferrer">SVG Scrapper ↗</a>
+        <a href="./icons-LICENSE.txt" target="_blank" rel="noopener noreferrer">مجوز Lucide ↗</a>
+      </div>
+    </div>
+  </template>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
