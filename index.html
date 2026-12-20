@@ -22,6 +22,7 @@
       <nav aria-label="منوی اصلی">
         <button id="history-btn" class="nav-btn" type="button" aria-label="فال‌های اخیر"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#history"/></svg><span>فال‌های اخیر</span></button>
         <button id="about-btn" class="nav-btn" type="button" aria-label="درباره فال حافظ"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#circle-help"/></svg><span>درباره</span></button>
+        <button id="share-site-btn" class="nav-btn" type="button" aria-label="اشتراک‌گذاری سایت" title="اشتراک‌گذاری سایت"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#share-2"/></svg></button>
       </nav>
     </div>
   </header>
@@ -118,6 +119,16 @@
         <a href="https://github.com/Soheil-Aghayani/svg-scrapper" target="_blank" rel="noopener noreferrer">SVG Scrapper ↗</a>
         <a href="./icons-LICENSE.txt" target="_blank" rel="noopener noreferrer">مجوز Lucide ↗</a>
       </div>
+    </div>
+  </template>
+  <template id="share-template">
+    <div class="site-share">
+      <img src="./share-qr.svg" width="220" height="220" alt="کد QR نشانی سایت فال حافظ">
+      <p>برای باز کردن سایت، کد را با دوربین گوشی اسکن کن.</p>
+      <label for="site-link">لینک سایت</label>
+      <input id="site-link" type="url" dir="ltr" readonly>
+      <button id="copy-site-link" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./icons.svg#copy"/></svg><span>کپی لینک</span></button>
+      <span id="site-copy-status" class="sr-only" role="status"></span>
     </div>
   </template>
   <script type="module" src="./app.js"></script>

@@ -91,6 +91,10 @@ dialog::backdrop{background:#100a14b3}
 .about-steps b{display:grid;place-items:center;flex:none;width:25px;height:25px;border:1px solid var(--line);border-radius:50%;color:var(--gold)}
 .about-links{display:flex;gap:7px;flex-wrap:wrap}
 .about-links a{border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:12px}
+.site-share img{display:block;width:min(220px,100%);height:auto;margin:0 auto;border-radius:10px}
+.site-share p{font-size:13px;text-align:center;margin:10px 0 16px}
+.site-share input{direction:ltr;font-size:12px;min-height:42px}
+.site-share button{margin-top:10px;min-height:40px;padding:7px 14px}
 @media(max-width:760px){
  .header-inner{padding:14px 18px}.brand img{width:36px;height:36px}.brand strong{font-size:17px}.brand small{font-size:10px}
  nav{gap:2px}.nav-btn{padding:8px}.nav-btn span{display:none}

@@ -1,6 +1,7 @@
 import { analysisFor, readingFor, chooseIndex } from './reading.js';
 import { paginatePoem, pageAtOffset } from './book.js';
 import { renderCard, canvasBlob } from './card.js';
+import { SITE_URL } from './site.js';
 const $ = id => document.getElementById(id);
 let poems = [], current = null, currentName = '', history = [];
 let drawing = false, finishDraw = null, cardBlob = null, cardRequest = 0, copyTimer;
@@ -208,6 +209,20 @@ $('card-share').onclick = async () => {
   }
 };
 $('about-btn').onclick = () => showPanel('درباره و راهنما', $('about-template').content.cloneNode(true));
+$('share-site-btn').onclick = () => {
+  showPanel('اشتراک‌گذاری سایت', $('share-template').content.cloneNode(true));
+  const link = $('site-link'), button = $('copy-site-link'), label = button.querySelector('span');
+  link.value = SITE_URL;
+  link.addEventListener('focus', () => link.select());
+  let timer;
+  button.onclick = async () => {
+    const success = await copyText(SITE_URL, button);
+    label.textContent = success ? 'لینک کپی شد' : 'کپی نشد';
+    $('site-copy-status').textContent = success ? 'لینک سایت کپی شد.' : 'لینک را انتخاب و دستی کپی کن.';
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = 'کپی لینک'; }, 2500);
+  };
+};
 $('history-btn').onclick = () => {
   const box = document.createElement('div');
   if (!history.length) box.append(paragraph('هنوز فالی در این مرورگر ثبت نشده است.'));
@@ -233,20 +248,22 @@ function resetCopy() {
   $('copy-status').textContent = '';
   $('copy-btn').classList.remove('copied');
 }
-function copyFallback(text) {
+function copyFallback(text, focusTarget) {
   const field = document.createElement('textarea');
   field.value = text; field.className = 'sr-only'; field.setAttribute('readonly', '');
-  document.body.append(field); field.select();
+  (focusTarget.closest('dialog') || document.body).append(field); field.select();
   let success = false;
-  try { success = document.execCommand('copy'); } finally { field.remove(); $('copy-btn').focus({ preventScroll: true }); }
+  try { success = document.execCommand('copy'); } finally { field.remove(); focusTarget.focus({ preventScroll: true }); }
   return success;
+}
+async function copyText(text, focusTarget) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch { try { return copyFallback(text, focusTarget); } catch { return false; } }
 }
 $('copy-btn').onclick = async () => {
   if (!current) return;
   const text = [currentName ? `فال ${currentName}` : 'فال حافظ', current.title, '', ...current.lines, '', 'تحلیل فال', readingFor(current.lines), current.source].join('\n');
-  let success = false;
-  try { await navigator.clipboard.writeText(text); success = true; }
-  catch { try { success = copyFallback(text); } catch {} }
+  const success = await copyText(text, $('copy-btn'));
   clearTimeout(copyTimer);
   $('copy-label').textContent = success ? 'فال کپی شد' : 'کپی نشد';
   $('copy-status').textContent = success ? 'فال کپی شد.' : 'کپی خودکار در این مرورگر در دسترس نیست.';
